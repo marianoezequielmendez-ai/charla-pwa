@@ -1,0 +1,136 @@
+<!DOCTYPE html>
+<html lang="es-AR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover, user-scalable=no" />
+  <meta name="theme-color" content="#121113" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="Charla" />
+  <meta name="description" content="Juego de preguntas al azar por temas para conocer y hablar con las personas, sin repetir." />
+
+  <title>Charla — Preguntas para conectar</title>
+
+  <link rel="manifest" href="./manifest.webmanifest" />
+  <link rel="icon" type="image/svg+xml" href="./icons/icon.svg" />
+  <link rel="apple-touch-icon" href="./icons/icon-192.png" />
+  <link rel="stylesheet" href="./styles.css" />
+</head>
+<body>
+  <div class="app-shell">
+    <!-- Vista de inicio / selección de temas -->
+    <section id="home-view" class="view active" aria-label="Selección de temas">
+      <header class="home-header">
+        <div class="brand-badge">Juego de preguntas</div>
+        <h1 class="app-title">Charla</h1>
+        <p class="app-subtitle">Elegí uno o varios temas para arrancar. Las preguntas salen al azar y no se repiten.</p>
+      </header>
+
+      <main class="home-main">
+        <div class="topics-toolbar">
+          <span class="section-label">Temas</span>
+          <button id="toggle-all-btn" class="text-btn" type="button">Seleccionar todos</button>
+        </div>
+
+        <div id="topics-grid" class="topics-grid" role="group" aria-label="Categorías de preguntas">
+          <!-- Renderizado dinámicamente desde app.js -->
+        </div>
+      </main>
+
+      <footer class="home-footer">
+        <div id="selection-summary" class="selection-summary"></div>
+        <div class="home-actions">
+          <button id="start-btn" class="primary-btn" type="button">Jugar</button>
+          <button id="reset-progress-btn" class="ghost-btn hidden" type="button" title="Reiniciar el historial de preguntas ya vistas">
+            Reiniciar historial
+          </button>
+        </div>
+      </footer>
+    </section>
+
+    <!-- Vista de juego -->
+    <section id="play-view" class="view" aria-label="Partida en curso" hidden>
+      <header class="play-header">
+        <button id="back-home-btn" class="icon-btn" type="button" aria-label="Volver a los temas">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M15 18l-6-6 6-6" />
+          </svg>
+          <span>Temas</span>
+        </button>
+
+        <div id="progress-pill" class="progress-pill" aria-live="polite">0 / 0</div>
+
+        <button id="reset-deck-btn" class="icon-btn" type="button" aria-label="Reiniciar mazo actual" title="Mezclar de nuevo">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M3 12a9 9 0 1 0 3-6.7L3 8" />
+            <path d="M3 3v5h5" />
+          </svg>
+        </button>
+      </header>
+
+      <div class="progress-track" aria-hidden="true">
+        <div id="progress-fill" class="progress-fill"></div>
+      </div>
+
+      <main class="stage" id="card-stage">
+        <div id="card-stack" class="card-stack">
+          <div class="card-ghost" aria-hidden="true"></div>
+          <article id="question-card" class="question-card" tabindex="0" aria-live="polite">
+            <div class="card-top">
+              <span id="card-category" class="card-category"></span>
+              <span id="card-level" class="card-level"></span>
+            </div>
+            <div class="card-body">
+              <p id="card-text" class="card-text"></p>
+            </div>
+            <div class="card-hint">Tocá o deslizá para pasar</div>
+          </article>
+        </div>
+
+        <!-- Estado vacío / mazo terminado -->
+        <div id="empty-state" class="empty-state hidden">
+          <div class="empty-icon" aria-hidden="true">✨</div>
+          <h2 class="empty-title">¡Completaron el mazo!</h2>
+          <p class="empty-desc">Ya salieron todas las preguntas de los temas elegidos.</p>
+          <div class="empty-actions">
+            <button id="replay-deck-btn" class="primary-btn" type="button">Volver a mezclar</button>
+            <button id="change-topics-btn" class="secondary-btn" type="button">Elegir otros temas</button>
+          </div>
+        </div>
+      </main>
+
+      <footer class="play-footer" id="play-controls">
+        <button id="prev-btn" class="secondary-btn control-btn" type="button" disabled>
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M19 12H5" />
+            <path d="M12 19l-7-7 7-7" />
+          </svg>
+          <span>Anterior</span>
+        </button>
+        <button id="next-btn" class="primary-btn control-btn" type="button">
+          <span>Siguiente</span>
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M5 12h14" />
+            <path d="M12 5l7 7-7 7" />
+          </svg>
+        </button>
+      </footer>
+    </section>
+  </div>
+
+  <!-- Diálogo de confirmación simple -->
+  <div id="confirm-modal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="modal-title">
+    <div class="modal-card">
+      <h2 id="modal-title" class="modal-title">¿Reiniciar historial?</h2>
+      <p id="modal-desc" class="modal-desc">Se van a volver a mezclar todas las preguntas, incluyendo las que ya salieron.</p>
+      <div class="modal-actions">
+        <button id="modal-cancel-btn" class="secondary-btn" type="button">Cancelar</button>
+        <button id="modal-confirm-btn" class="primary-btn" type="button">Reiniciar</button>
+      </div>
+    </div>
+  </div>
+
+  <script src="./questions.js"></script>
+  <script src="./app.js"></script>
+</body>
+</html>
